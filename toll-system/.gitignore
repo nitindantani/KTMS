@@ -37,6 +37,9 @@ Thumbs.db
 .AppleDouble
 .LSOverride
 
+# Temporary files
+tmpclaude-*/
+
 # Build
 dist/
 build/

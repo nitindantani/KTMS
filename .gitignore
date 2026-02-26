@@ -1,0 +1,27 @@
+# Temporary files
+tmpclaude-*/
+tmpclaude-*
+
+# OS
+.DS_Store
+Thumbs.db
+.AppleDouble
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+
+# Node & dependencies
+node_modules/
+npm-debug.log
+
+# Composer
+vendor/
+composer.lock
