@@ -1,0 +1,12 @@
+.git
+.gitignore
+.DS_Store
+.env
+logs/
+receipts/*.pdf
+vendor/
+.idea/
+.vscode/
+*.md
+LICENSE
+docker/

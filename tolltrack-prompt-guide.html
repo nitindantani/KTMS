@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TollTrack Pro — VS Code Copilot Prompt Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2333;
+  --accent: #f5a623;
+  --blue: #58a6ff;
+  --green: #3fb950;
+  --purple: #bc8cff;
+  --red: #ff7b72;
+  --orange: #ffa657;
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --border: #30363d;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  font-size:16px;
+  line-height:1.7;
+}
+
+/* TOP HEADER */
+.top-header {
+  background: linear-gradient(135deg, #0d1117, #161b22);
+  border-bottom: 1px solid var(--border);
+  padding: 50px 80px;
+  position:relative;
+  overflow:hidden;
+}
+.top-header::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(88,166,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88,166,255,0.04) 1px, transparent 1px);
+  background-size:40px 40px;
+}
+.top-header::after {
+  content:'';
+  position:absolute;
+  width:600px; height:600px;
+  background:radial-gradient(circle, rgba(245,166,35,0.08) 0%, transparent 65%);
+  top:-200px; right:-100px;
+}
+.header-content { position:relative; z-index:1; }
+.header-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(245,166,35,0.1);
+  border:1px solid rgba(245,166,35,0.25);
+  padding:5px 14px; border-radius:20px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px; color:var(--accent);
+  letter-spacing:2px; text-transform:uppercase;
+  margin-bottom:20px;
+}
+.header-title {
+  font-family:'Bebas Neue',cursive;
+  font-size:60px; letter-spacing:4px;
+  line-height:1; margin-bottom:12px;
+}
+.header-title span { color:var(--accent); }
+.header-sub {
+  color:var(--muted); font-size:17px;
+  max-width:680px; line-height:1.6;
+}
+.header-meta {
+  margin-top:24px;
+  display:flex; gap:24px; flex-wrap:wrap;
+}
+.meta-pill {
+  display:flex; align-items:center; gap:6px;
+  background:var(--surface); border:1px solid var(--border);
+  padding:6px 14px; border-radius:4px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px; color:var(--muted);
+}
+.meta-pill span { color:var(--text); font-weight:600; }
+
+/* SIDEBAR NAV + MAIN LAYOUT */
+.layout {
+  display:grid;
+  grid-template-columns:280px 1fr;
+  min-height:100vh;
+}
+
+/* TOC SIDEBAR */
+.toc {
+  position:sticky; top:0;
+  height:100vh; overflow-y:auto;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  padding:24px 0;
+}
+.toc::-webkit-scrollbar { width:4px; }
+.toc::-webkit-scrollbar-track { background:transparent; }
+.toc::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+.toc-header {
+  padding:0 20px 16px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px; color:var(--muted);
+  letter-spacing:2px; text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+  margin-bottom:12px;
+}
+.toc-section {
+  padding:4px 20px;
+}
+.toc-section-label {
+  font-size:11px; font-weight:700; color:var(--muted);
+  text-transform:uppercase; letter-spacing:1.5px;
+  padding:12px 0 6px;
+}
+.toc-link {
+  display:block; padding:7px 10px;
+  color:var(--muted); text-decoration:none;
+  font-size:13px; font-weight:500;
+  border-radius:4px; transition:all 0.2s;
+  border-left:2px solid transparent;
+}
+.toc-link:hover { color:var(--text); background:rgba(255,255,255,0.04); }
+.toc-link.active { color:var(--accent); border-left-color:var(--accent); background:rgba(245,166,35,0.06); }
+
+/* MAIN CONTENT */
+.main {
+  padding:48px 72px;
+  max-width:1000px;
+}
+
+/* SECTION STYLES */
+.prompt-section {
+  margin-bottom:64px;
+  scroll-margin-top:24px;
+}
+.section-header {
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:28px; padding-bottom:18px;
+  border-bottom:1px solid var(--border);
+}
+.section-icon {
+  width:44px; height:44px;
+  border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+}
+.icon-frontend { background:rgba(88,166,255,0.12); border:1px solid rgba(88,166,255,0.25); }
+.icon-backend { background:rgba(245,166,35,0.12); border:1px solid rgba(245,166,35,0.25); }
+.icon-database { background:rgba(63,185,80,0.12); border:1px solid rgba(63,185,80,0.25); }
+.icon-realtime { background:rgba(188,140,255,0.12); border:1px solid rgba(188,140,255,0.25); }
+.icon-responsive { background:rgba(255,166,87,0.12); border:1px solid rgba(255,166,87,0.25); }
+.icon-deploy { background:rgba(255,123,114,0.12); border:1px solid rgba(255,123,114,0.25); }
+.icon-master { background:rgba(245,166,35,0.15); border:1px solid rgba(245,166,35,0.4); }
+.section-title-wrap h2 {
+  font-family:'Bebas Neue',cursive;
+  font-size:30px; letter-spacing:2px; line-height:1;
+}
+.section-title-wrap p {
+  font-size:14px; color:var(--muted); margin-top:4px;
+}
+
+/* PROMPT BOXES */
+.prompt-label {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:8px;
+}
+.prompt-tag {
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px; padding:3px 10px; border-radius:3px;
+  font-weight:600; letter-spacing:0.5px;
+}
+.tag-main { background:rgba(245,166,35,0.15); color:var(--accent); border:1px solid rgba(245,166,35,0.3); }
+.tag-extra { background:rgba(88,166,255,0.12); color:var(--blue); border:1px solid rgba(88,166,255,0.25); }
+.tag-tip { background:rgba(63,185,80,0.12); color:var(--green); border:1px solid rgba(63,185,80,0.25); }
+.tag-master { background:rgba(188,140,255,0.12); color:var(--purple); border:1px solid rgba(188,140,255,0.25); }
+.copy-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  color:var(--muted); padding:4px 12px;
+  font-family:'JetBrains Mono',monospace; font-size:11px;
+  cursor:pointer; border-radius:4px; transition:all 0.2s;
+  display:flex; align-items:center; gap:5px;
+}
+.copy-btn:hover { border-color:var(--accent); color:var(--accent); }
+.copy-btn.copied { border-color:var(--green); color:var(--green); }
+
+.prompt-box {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:6px; overflow:hidden;
+  margin-bottom:24px;
+}
+.prompt-box-inner {
+  padding:20px 22px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px; line-height:1.85;
+  color:var(--text);
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.ph { color:var(--accent); } /* highlight */
+.pc { color:var(--green); } /* comment / context */
+.pk { color:var(--blue); } /* keyword */
+.pp { color:var(--purple); } /* parameter */
+.pr { color:var(--red); } /* important */
+
+/* PRO TIPS */
+.tip-box {
+  background:rgba(63,185,80,0.06);
+  border:1px solid rgba(63,185,80,0.2);
+  border-left:3px solid var(--green);
+  border-radius:4px; padding:16px 20px;
+  margin-bottom:20px;
+  font-size:14px; line-height:1.7;
+}
+.tip-box strong { color:var(--green); }
+
+.warn-box {
+  background:rgba(245,166,35,0.06);
+  border:1px solid rgba(245,166,35,0.2);
+  border-left:3px solid var(--accent);
+  border-radius:4px; padding:16px 20px;
+  margin-bottom:20px;
+  font-size:14px; line-height:1.7;
+}
+.warn-box strong { color:var(--accent); }
+
+/* PROMPT DESCRIPTION */
+.prompt-desc {
+  color:var(--muted); font-size:14px;
+  line-height:1.7; margin-bottom:16px;
+}
+
+/* DIVIDER */
+.divider {
+  height:1px; background:var(--border);
+  margin:32px 0;
+}
+
+/* CHECKLIST */
+.checklist {
+  display:flex; flex-direction:column; gap:8px;
+  margin:16px 0;
+}
+.check-item {
+  display:flex; align-items:flex-start; gap:10px;
+  font-size:14px; color:var(--muted); line-height:1.6;
+}
+.check-icon { color:var(--green); font-size:12px; margin-top:3px; flex-shrink:0; }
+
+/* INDEX TABLE */
+.index-table {
+  width:100%; border-collapse:collapse;
+  margin-bottom:32px; font-size:14px;
+}
+.index-table th {
+  text-align:left; padding:10px 14px;
+  background:var(--surface); border:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px; color:var(--muted);
+  text-transform:uppercase; letter-spacing:1px;
+}
+.index-table td {
+  padding:11px 14px; border:1px solid var(--border);
+  vertical-align:top; line-height:1.6;
+}
+.index-table tr:hover td { background:rgba(255,255,255,0.02); }
+.index-table .num-cell {
+  font-family:'JetBrains Mono',monospace;
+  color:var(--accent); font-size:13px;
+  white-space:nowrap;
+}
+.index-table .cat-cell {
+  font-weight:700; color:var(--text);
+}
+.index-table .desc-cell { color:var(--muted); }
+
+/* FOOTER */
+.doc-footer {
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:32px 72px;
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; color:var(--muted);
+}
+.footer-logo {
+  font-family:'Bebas Neue',cursive;
+  font-size:22px; letter-spacing:2px; color:var(--accent);
+}
+
+/* RESPONSIVE */
+@media (max-width:900px) {
+  .layout { grid-template-columns:1fr; }
+  .toc { display:none; }
+  .main { padding:32px 24px; }
+  .top-header { padding:32px 24px; }
+  .header-title { font-size:40px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<div class="top-header">
+  <div class="header-content">
+    <div class="header-badge">📋 VS Code Copilot Prompt Guide</div>
+    <div class="header-title">TOLLTRACK PRO<br><span>PROMPT BIBLE</span></div>
+    <p class="header-sub">The complete, copy-paste-ready prompt collection for building your PHP Toll Tax Management System using GitHub Copilot in VS Code. Covers frontend, backend, database, real-time integration, responsive design, and deployment.</p>
+    <div class="header-meta">
+      <div class="meta-pill">🛠 Tool: <span>GitHub Copilot (VS Code)</span></div>
+      <div class="meta-pill">🐘 Stack: <span>PHP 8.2 + MySQL 8.0</span></div>
+      <div class="meta-pill">📦 Prompts: <span>35+ Ready-to-Use</span></div>
+      <div class="meta-pill">📅 Version: <span>2025 Edition</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR TOC -->
+<aside class="toc">
+  <div class="toc-header">📚 Contents</div>
+  <div class="toc-section">
+    <div class="toc-section-label">Overview</div>
+    <a href="#index" class="toc-link">Prompt Index</a>
+    <a href="#how-to-use" class="toc-link">How to Use</a>
+  </div>
+  <div class="toc-section">
+    <div class="toc-section-label">Core Prompts</div>
+    <a href="#frontend" class="toc-link">🎨 Frontend</a>
+    <a href="#backend" class="toc-link">⚙️ Backend (PHP)</a>
+    <a href="#database" class="toc-link">🗄️ Database</a>
+    <a href="#realtime" class="toc-link">📡 Real-Time</a>
+    <a href="#responsive" class="toc-link">📱 Responsive</a>
+    <a href="#deployment" class="toc-link">🚀 Deployment</a>
+  </div>
+  <div class="toc-section">
+    <div class="toc-section-label">Advanced</div>
+    <a href="#master" class="toc-link">⭐ Master Prompt</a>
+    <a href="#tips" class="toc-link">💡 Pro Tips</a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- PROMPT INDEX -->
+<div class="prompt-section" id="index">
+  <div class="section-header">
+    <div class="section-icon icon-master">📋</div>
+    <div class="section-title-wrap">
+      <h2>COMPLETE PROMPT INDEX</h2>
+      <p>35+ prompts organized by category — use them in Copilot Chat (Ctrl+Shift+I) or inline (Ctrl+I)</p>
+    </div>
+  </div>
+  <table class="index-table">
+    <tr><th>#</th><th>Category</th><th>What it Builds</th></tr>
+    <tr><td class="num-cell">01–07</td><td class="cat-cell">🎨 Frontend</td><td class="desc-cell">Dashboard UI, login page, transaction table, vehicle forms, modals, nav, receipt view</td></tr>
+    <tr><td class="num-cell">08–14</td><td class="cat-cell">⚙️ Backend PHP</td><td class="desc-cell">Auth system, toll processing API, vehicle CRUD, report generator, pass management, audit logs</td></tr>
+    <tr><td class="num-cell">15–20</td><td class="cat-cell">🗄️ Database</td><td class="desc-cell">Full schema, indexes, stored procedures, seed data, PDO connection class, migrations</td></tr>
+    <tr><td class="num-cell">21–25</td><td class="cat-cell">📡 Real-Time</td><td class="desc-cell">AJAX polling, live stats widget, WebSocket setup, FASTag auto-debit, live transaction feed</td></tr>
+    <tr><td class="num-cell">26–29</td><td class="cat-cell">📱 Responsive</td><td class="desc-cell">Mobile dashboard, hamburger nav, responsive tables, touch-friendly booth selector</td></tr>
+    <tr><td class="num-cell">30–35</td><td class="cat-cell">🚀 Deployment</td><td class="desc-cell">XAMPP config, .htaccess, cPanel deploy, Apache vhost, environment config, README</td></tr>
+  </table>
+</div>
+
+<!-- HOW TO USE -->
+<div class="prompt-section" id="how-to-use">
+  <div class="section-header">
+    <div class="section-icon icon-master">💡</div>
+    <div class="section-title-wrap">
+      <h2>HOW TO USE IN VS CODE</h2>
+      <p>Three ways to use these prompts with GitHub Copilot</p>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="check-item"><span class="check-icon">▶</span><span><strong>Copilot Chat (Best):</strong> Press <code style="background:var(--surface);padding:2px 6px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:12px">Ctrl+Shift+I</code> → paste the full prompt → press Enter. Copilot will generate complete files.</span></div>
+    <div class="check-item"><span class="check-icon">▶</span><span><strong>Inline Copilot:</strong> Open an empty .php or .js file → press <code style="background:var(--surface);padding:2px 6px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:12px">Ctrl+I</code> → paste prompt → Copilot generates inline.</span></div>
+    <div class="check-item"><span class="check-icon">▶</span><span><strong>Comment Trigger:</strong> Type the prompt as a <code style="background:var(--surface);padding:2px 6px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:12px">// comment</code> at the top of an empty file and Copilot autocompletes the rest.</span></div>
+    <div class="check-item"><span class="check-icon">▶</span><span><strong>Workspace Context:</strong> Keep your DB schema file open alongside — Copilot reads your open files for better suggestions.</span></div>
+    <div class="check-item"><span class="check-icon">▶</span><span><strong>Refine:</strong> After generation, use follow-up prompts like <em>"now add input validation"</em> or <em>"add error handling for DB failure"</em>.</span></div>
+  </div>
+  <div class="tip-box"><strong>✅ Pro Tip:</strong> Always start a Copilot Chat session with <em>"I'm building a PHP Toll Tax Management System using PHP 8.2, MySQL 8.0, Bootstrap 5, and jQuery. The project uses PDO for database access and follows MVC pattern."</em> — this sets the context for the entire session.</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 1: FRONTEND -->
+<!-- ============================================================ -->
+<div class="prompt-section" id="frontend">
+  <div class="section-header">
+    <div class="section-icon icon-frontend">🎨</div>
+    <div class="section-title-wrap">
+      <h2>FRONTEND PROMPTS</h2>
+      <p>Bootstrap 5 + jQuery UI components for the toll management dashboard</p>
+    </div>
+  </div>
+
+  <!-- PROMPT 01 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 01 — Main Dashboard</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p01')">📋 Copy</button>
+  </div>
+  <p class="prompt-desc">Creates the full admin dashboard layout with sidebar, stats cards, and transaction table.</p>
+  <div class="prompt-box" id="p01">
+    <div class="prompt-box-inner"><span class="pc">// VS Code Copilot — TollTrack Pro Dashboard</span>
+
+<span class="ph">Create a complete PHP admin dashboard page (dashboard.php) for a Toll Tax Management System using Bootstrap 5 and jQuery.</span>
+
+<span class="pk">LAYOUT REQUIREMENTS:</span>
+- Fixed top navbar with logo "TollTrack Pro", user avatar dropdown, and logout
+- Collapsible left sidebar (220px wide) with icons and labels for: Dashboard, Vehicles, Payments, Toll Booths, Passes, Reports, Users, Settings
+- Main content area with responsive grid
+
+<span class="pk">TOP STATS CARDS (4 cards in a row):</span>
+- Today's Revenue (₹ value, green up arrow, % change vs yesterday)
+- Total Vehicles Passed (count, blue icon)
+- Active Booths (e.g., 12/16, orange icon)
+- Failed Transactions (count, red badge if > 10)
+
+<span class="pk">RECENT TRANSACTIONS TABLE:</span>
+- Columns: #, Vehicle No., Type, Booth, Amount, Payment Mode, Time, Status
+- Status badges: PAID (green), PENDING (yellow), FAILED (red)
+- Sortable columns, search input, 10 rows per page pagination
+- Export button (CSV, PDF)
+
+<span class="pk">BOTTOM CHARTS ROW:</span>
+- Left: Bar chart (Chart.js) — last 7 days revenue
+- Right: Doughnut chart — vehicle type distribution today
+
+<span class="pk">TECHNOLOGY:</span> PHP 8.2, Bootstrap 5.3, jQuery 3.7, Chart.js 4, Font Awesome 6
+<span class="pk">STYLE:</span> Dark sidebar (#1a1a2e), white content area, card shadows, smooth hover transitions
+<span class="pk">PHP:</span> Include session check at top (redirect to login if not authenticated), use $pdo from config/db.php
+
+<span class="pp">Output: Single complete dashboard.php file with embedded CSS and JS at bottom</span></div>
+  </div>
+
+  <!-- PROMPT 02 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 02 — Login Page</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p02')">📋 Copy</button>
+  </div>
+  <p class="prompt-desc">Professional login page with demo credentials display and role switcher.</p>
+  <div class="prompt-box" id="p02">
+    <div class="prompt-box-inner"><span class="ph">Create login.php for a PHP Toll Tax Management System with the following:</span>
+
+<span class="pk">DESIGN:</span>
+- Full-page split layout: left side has a dark themed panel with the TollTrack Pro logo, tagline "Smart Toll Management System", and 3 demo credential cards (Admin, Supervisor, Operator roles)
+- Right side: clean white login form card centered vertically
+- Background: subtle road/highway SVG pattern on left panel
+
+<span class="pk">FORM ELEMENTS:</span>
+- Email input (with validation)
+- Password input (with show/hide toggle eye icon)
+- "Remember Me" checkbox
+- Login button with loading spinner on submit
+- "Forgot Password?" link
+
+<span class="pk">DEMO CREDENTIALS (clickable cards on left panel that auto-fill the form):</span>
+- Admin: admin@tolltrack.com / Admin@123
+- Supervisor: supervisor@tolltrack.com / Super@123
+- Operator: operator@tolltrack.com / Oper@123
+
+<span class="pk">PHP BACKEND:</span>
+- POST handler using PDO prepared statement
+- password_verify() for authentication
+- Store user_id, name, role, email in $_SESSION
+- Redirect to dashboard.php on success
+- Flash error message on failure
+- CSRF token hidden input
+
+<span class="pk">SECURITY:</span> session_regenerate_id(), CSRF token validation, max 5 login attempts lockout using session counter
+
+<span class="pp">Output: Complete login.php with inline PHP handler, Bootstrap 5, and custom CSS</span></div>
+  </div>
+
+  <!-- PROMPT 03 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 03 — Vehicle Management Page</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p03')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p03">
+    <div class="prompt-box-inner"><span class="ph">Create vehicles.php — a full vehicle management page for a PHP Toll Tax Management System.</span>
+
+<span class="pk">PAGE FEATURES:</span>
+- Page header: "Vehicle Management" with "Add New Vehicle" button (opens Bootstrap modal)
+- DataTable (Bootstrap compatible) with columns: ID, Registration No., Owner Name, Vehicle Type, FASTag ID, Pass Status, Exempt, Actions
+- Action buttons per row: Edit (pencil icon), Delete (trash, with confirm), View Details (eye icon)
+- Filter bar: search by reg. number, filter by vehicle type dropdown, filter by exempt status
+
+<span class="pk">ADD/EDIT MODAL FORM FIELDS:</span>
+- Registration Number (uppercase auto-format, regex validation: state code + district + series + number)
+- Owner Name, Owner Phone, Owner Email
+- Vehicle Type (dropdown: 2-Wheeler, Car/Jeep/Van, LCV, Bus/Truck 2-axle, Truck 3-axle, Truck 4+ axle, Oversized)
+- FASTag ID (optional, varchar)
+- Is Exempt (toggle switch — for government/emergency vehicles)
+- Exempt Reason (shown only when Is Exempt = true)
+- Submit + Cancel buttons
+
+<span class="pk">PHP AJAX HANDLERS (same file or separate vehicles_ajax.php):</span>
+- GET: fetch all vehicles as JSON for DataTable
+- POST add: insert vehicle, return new row data
+- POST edit: update vehicle by ID
+- POST delete: soft delete (set is_deleted=1)
+
+<span class="pp">Use PDO prepared statements for all queries. Return JSON responses. Show success/error toasts.</span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PROMPT 04 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 04 — PDF Receipt View</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p04')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p04">
+    <div class="prompt-box-inner"><span class="ph">Create receipt.php — a printable/downloadable toll payment receipt using PHP and FPDF library.</span>
+
+<span class="pk">RECEIPT LAYOUT (A5 size, portrait):</span>
+- Header: TollTrack Pro logo, "TOLL RECEIPT" title, receipt number (auto-generated: TR-YYYYMMDD-XXXX)
+- Toll Plaza info: plaza name, address, booth number
+- Vehicle info: registration number, type, owner name
+- Transaction details: date/time, payment mode, amount paid
+- Transaction ID (QR code placeholder box)
+- Footer: "Thank you for using TollTrack Pro" + helpline number
+
+<span class="pk">PHP CODE:</span>
+- Accept ?txn_id=X via GET parameter
+- Fetch transaction from DB using PDO
+- Generate PDF using FPDF class (require vendor/fpdf/fpdf.php)
+- Two modes: ?download=1 sends as attachment, default shows inline in browser
+- Also generate HTML preview version for screen display
+
+<span class="pp">Include both: PDF generation code AND HTML preview page with print button</span></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 2: BACKEND PHP -->
+<!-- ============================================================ -->
+<div class="prompt-section" id="backend">
+  <div class="section-header">
+    <div class="section-icon icon-backend">⚙️</div>
+    <div class="section-title-wrap">
+      <h2>BACKEND PHP PROMPTS</h2>
+      <p>PHP 8.2 controllers, authentication, toll processing logic, and report generation</p>
+    </div>
+  </div>
+
+  <!-- PROMPT 08 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 08 — PHP Auth System</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p08')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p08">
+    <div class="prompt-box-inner"><span class="ph">Create a complete PHP 8.2 authentication system for a Toll Tax Management System with the following files:</span>
+
+<span class="pk">1. config/db.php — PDO Database Connection:</span>
+- PDO connection with error mode EXCEPTION
+- Environment-based config (reads from .env file using parse_ini_file)
+- Singleton pattern to return single $pdo instance
+- Charset UTF8MB4
+
+<span class="pk">2. config/auth.php — Auth Helper Functions:</span>
+- isLoggedIn(): checks $_SESSION['user_id'] exists
+- requireAuth(): redirects to login.php if not logged in
+- requireRole($role): checks role, redirects with error if unauthorized
+- getCurrentUser(): returns user array from session
+- logout(): destroys session, clears cookie, redirects
+- generateCsrfToken(): generates and stores in session
+- verifyCsrfToken($token): validates CSRF token
+
+<span class="pk">3. controllers/AuthController.php:</span>
+- login($email, $password): PDO query, password_verify(), session setup, session_regenerate_id(true)
+- logout(): session_destroy()
+- forgotPassword($email): generate reset token, store hashed in DB, send email via PHPMailer
+- resetPassword($token, $newPassword): verify token, update password with password_hash(PASSWORD_BCRYPT)
+
+<span class="pk">4. middleware/RoleMiddleware.php:</span>
+- checkPermission($page): array map of page => allowed roles
+- Roles: admin (all), supervisor (view + reports), operator (own booth only)
+
+<span class="pp">All functions must use PDO prepared statements. No raw SQL string interpolation.</span></div>
+  </div>
+
+  <!-- PROMPT 09 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 09 — Toll Processing API</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p09')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p09">
+    <div class="prompt-box-inner"><span class="ph">Create api/process_toll.php — the core toll payment processing API endpoint for a PHP Toll Tax Management System.</span>
+
+<span class="pk">ENDPOINT: POST /api/process_toll.php</span>
+<span class="pk">ACCEPTS JSON body or POST form data:</span>
+- vehicle_id (int, required)
+- booth_id (int, required)
+- payment_mode (enum: cash|card|upi|fastag, required)
+- csrf_token (string, required)
+- operator_id (from session)
+
+<span class="pk">PROCESSING STEPS:</span>
+1. Validate CSRF token
+2. Validate all inputs (intval, sanitize)
+3. Fetch vehicle from DB — check if exempt (return 0 amount if exempt, still log)
+4. Get toll rate: call getTollRate($vehicle_type, $plaza_id) — rates from toll_rates table
+5. Check if vehicle has active monthly/yearly pass — if yes, skip payment
+6. For FASTag payment: check fastag_balance table, deduct amount, log deduction
+7. INSERT transaction into transactions table (PDO prepared statement)
+8. Log action in audit_logs table
+9. Generate receipt PDF using FPDF (save to receipts/ folder)
+10. Send JSON response with txn_id, amount, receipt_url, status
+
+<span class="pk">ERROR HANDLING:</span>
+- Try/catch PDOException — rollback transaction on failure
+- Return appropriate HTTP status codes (200, 400, 403, 500)
+- All DB operations in a single PDO transaction (beginTransaction/commit/rollback)
+
+<span class="pk">RATE CALCULATION FUNCTION getTollRate($type, $plaza_id):</span>
+- Fetch from toll_rates table: SELECT base_rate, multiplier FROM toll_rates WHERE vehicle_type=? AND plaza_id=?
+- Return base_rate * multiplier
+
+<span class="pp">Output: Complete api/process_toll.php with full PDO transaction handling and JSON responses</span></div>
+  </div>
+
+  <!-- PROMPT 10 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 10 — Report Generator</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p10')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p10">
+    <div class="prompt-box-inner"><span class="ph">Create controllers/ReportController.php — a complete report generation controller for PHP Toll Tax Management System.</span>
+
+<span class="pk">METHODS TO IMPLEMENT:</span>
+
+<span class="pk">getDailyRevenue($date):</span>
+- Query: SUM(amount) grouped by hour for given date
+- Return: array of [hour => revenue] for Chart.js bar chart
+
+<span class="pk">getWeeklyRevenue($start_date):</span>
+- Query: SUM(amount) grouped by DATE for 7 days
+- Return: labels array + data array
+
+<span class="pk">getVehicleTypeStats($date):</span>
+- Query: COUNT(*) grouped by vehicle type for given date
+- Return: for Chart.js doughnut chart
+
+<span class="pk">getTransactionReport($filters):</span>
+- Filters: date_from, date_to, plaza_id, status, payment_mode
+- Dynamic WHERE clause using PDO bound params
+- Pagination support (LIMIT/OFFSET)
+- Return: array of transactions + total_count
+
+<span class="pk">exportToPDF($report_data, $title):</span>
+- Use FPDF to generate multi-page revenue report
+- Include: title, date range, summary table, transactions table
+- Auto-pagination in FPDF
+
+<span class="pk">exportToExcel($report_data):</span>
+- Use PhpSpreadsheet to generate .xlsx
+- Multiple sheets: Summary, Transactions, By Vehicle Type
+- Apply cell formatting, bold headers, auto column widths
+
+<span class="pk">getRevenueComparison($period1, $period2):</span>
+- Compare two date ranges, return % change
+
+<span class="pp">All queries use PDO prepared statements. Class uses dependency injection for $pdo instance.</span></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PROMPT 11 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 11 — Vehicle CRUD Controller</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p11')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p11">
+    <div class="prompt-box-inner"><span class="ph">Create controllers/VehicleController.php — full CRUD controller for vehicles in a PHP Toll Tax Management System.</span>
+
+<span class="pk">CLASS: VehicleController</span>
+<span class="pk">CONSTRUCTOR:</span> accepts PDO $pdo via dependency injection
+
+<span class="pk">METHODS:</span>
+- getAll($filters, $page, $limit): paginated list with optional type/exempt filters
+- getById($id): single vehicle with owner info and recent transactions
+- create($data): insert new vehicle, validate reg_number format using regex, return new ID
+- update($id, $data): update vehicle, log change in audit_logs
+- delete($id): soft delete (set is_deleted=1, deleted_at=NOW())
+- search($query): search by reg_number LIKE or owner_name LIKE
+- checkExempt($vehicle_id): return bool — check is_exempt flag
+- getActivePass($vehicle_id): return active pass details or null
+- getVehicleHistory($vehicle_id, $limit): last N transactions for this vehicle
+
+<span class="pk">VALIDATION inside create() and update():</span>
+- reg_number: regex /^[A-Z]{2}[0-9]{2}[A-Z]{1,2}[0-9]{4}$/ (Indian format)
+- phone: 10 digits
+- email: filter_var FILTER_VALIDATE_EMAIL
+- vehicle_type: in_array check against allowed types
+- Throw InvalidArgumentException on validation failure with field name
+
+<span class="pp">Return arrays (not objects) for JSON compatibility. Use PDO::FETCH_ASSOC.</span></div>
+  </div>
+
+  <!-- PROMPT 12 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 12 — Email Notification System</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p12')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p12">
+    <div class="prompt-box-inner"><span class="ph">Create services/NotificationService.php — email notification service for PHP Toll Tax Management System using PHPMailer.</span>
+
+<span class="pk">SETUP:</span>
+- Use PHPMailer (require vendor/phpmailer/phpmailer/src/PHPMailer.php)
+- SMTP config from .env file (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS)
+- HTML email templates stored in templates/emails/ folder
+
+<span class="pk">METHODS:</span>
+- sendDailySummary($admin_email, $date, $stats): daily revenue summary email
+- sendLowFastagAlert($vehicle_id, $balance, $owner_email): FASTag balance low warning
+- sendTransactionReceipt($txn_id, $owner_email): receipt email with PDF attachment
+- sendPasswordReset($email, $token, $name): password reset link email
+- sendFailedTransactionAlert($txn_id, $admin_email): alert for failed payment
+
+<span class="pk">EMAIL TEMPLATE for dailySummary includes:</span>
+- Total revenue today
+- Vehicle count by type
+- Failed transaction count
+- Top performing booth
+- Styled HTML table
+
+<span class="pk">CRON JOB SETUP COMMENT:</span>
+- Add comment block explaining: 0 23 * * * php /path/to/cron/daily_summary.php
+- Create cron/daily_summary.php that calls sendDailySummary()
+
+<span class="pp">Graceful error handling — log email failures to error_log, don't throw exceptions that break payment flow.</span></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 3: DATABASE -->
+<!-- ============================================================ -->
+<div class="prompt-section" id="database">
+  <div class="section-header">
+    <div class="section-icon icon-database">🗄️</div>
+    <div class="section-title-wrap">
+      <h2>DATABASE PROMPTS</h2>
+      <p>MySQL 8.0 schema, stored procedures, indexes, seed data, and PDO patterns</p>
+    </div>
+  </div>
+
+  <!-- PROMPT 15 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 15 — Complete Database Schema</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p15')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p15">
+    <div class="prompt-box-inner"><span class="ph">Generate the complete MySQL 8.0 database schema (database/toll_db.sql) for a Toll Tax Management System.</span>
+
+<span class="pk">CREATE DATABASE toll_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</span>
+
+<span class="pk">TABLES TO CREATE (with all constraints and indexes):</span>
+
+<span class="pk">1. users</span> — user_id PK, name, email UNIQUE, password (bcrypt), role ENUM('admin','supervisor','operator'), is_active, created_at, updated_at
+
+<span class="pk">2. toll_plazas</span> — plaza_id PK, name, location, state, national_highway, contact_number, is_active, created_at
+
+<span class="pk">3. toll_booths</span> — booth_id PK, plaza_id FK, booth_name, direction ENUM('entry','exit','both'), operator_id FK(users), is_active, shift_start, shift_end
+
+<span class="pk">4. vehicles</span> — vehicle_id PK, reg_number VARCHAR(20) UNIQUE, owner_name, owner_phone, owner_email, vehicle_type ENUM('2w','car','lcv','bus','truck3','truck4','oversized'), fastag_id, is_exempt TINYINT(1), exempt_reason, is_deleted, created_at
+
+<span class="pk">5. toll_rates</span> — rate_id PK, plaza_id FK, vehicle_type ENUM, base_rate DECIMAL(10,2), return_multiplier DECIMAL(5,2) DEFAULT 1.75, updated_at
+
+<span class="pk">6. transactions</span> — txn_id PK, vehicle_id FK, booth_id FK, operator_id FK, amount DECIMAL(10,2), payment_mode ENUM('cash','card','upi','fastag'), status ENUM('paid','pending','failed'), receipt_path, notes, created_at INDEX
+
+<span class="pk">7. passes</span> — pass_id PK, vehicle_id FK, plaza_id FK, pass_type ENUM('monthly','yearly'), valid_from DATE, valid_to DATE, amount_paid DECIMAL(10,2), issued_by FK(users), is_active, created_at
+
+<span class="pk">8. fastag_accounts</span> — fastag_id PK, vehicle_id FK UNIQUE, tag_number UNIQUE, balance DECIMAL(10,2), is_active, last_recharged_at
+
+<span class="pk">9. audit_logs</span> — log_id PK, user_id FK, action VARCHAR(100), table_name, record_id, old_values JSON, new_values JSON, ip_address, created_at INDEX
+
+<span class="pk">ADD INDEXES:</span> transactions(created_at), transactions(vehicle_id), transactions(status), vehicles(reg_number), audit_logs(user_id, created_at)
+
+<span class="pk">ADD FOREIGN KEY constraints</span> with ON DELETE RESTRICT, ON UPDATE CASCADE
+
+<span class="pk">INSERT sample seed data:</span> 3 plazas, 8 booths, 4 users (admin + 3 operators), 10 vehicles, toll rates for all vehicle types at each plaza, 20 sample transactions
+
+<span class="pp">Output: Complete .sql file ready to import via phpMyAdmin or MySQL CLI</span></div>
+  </div>
+
+  <!-- PROMPT 16 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 16 — Stored Procedures & Views</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p16')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p16">
+    <div class="prompt-box-inner"><span class="ph">Create MySQL stored procedures and views for the Toll Tax Management System (add to database/procedures.sql).</span>
+
+<span class="pk">STORED PROCEDURES:</span>
+
+<span class="pk">1. sp_process_toll(IN p_vehicle_id INT, IN p_booth_id INT, IN p_payment_mode VARCHAR(10), OUT p_txn_id INT, OUT p_amount DECIMAL, OUT p_status VARCHAR(10)):</span>
+- Check vehicle exempt status
+- Check active pass
+- Get toll rate
+- INSERT transaction
+- For fastag: deduct from fastag_accounts balance
+- Set OUT params
+
+<span class="pk">2. sp_daily_revenue_report(IN p_date DATE):</span>
+- SELECT SUM(amount) as total, COUNT(*) as count, vehicle_type
+- GROUP BY vehicle_type
+- Also return hourly breakdown
+
+<span class="pk">3. sp_issue_pass(IN p_vehicle_id INT, IN p_plaza_id INT, IN p_pass_type VARCHAR(10), IN p_issued_by INT):</span>
+- Calculate pass price (monthly = 25× base rate, yearly = 250×)
+- Deactivate existing active pass
+- INSERT new pass with valid_from=TODAY, valid_to based on type
+
+<span class="pk">VIEWS:</span>
+
+<span class="pk">1. vw_transaction_details:</span> JOIN transactions + vehicles + booths + toll_plazas + users (operator) — for dashboard table
+
+<span class="pk">2. vw_daily_summary:</span> Aggregate today's revenue, count, avg per booth
+
+<span class="pk">3. vw_active_passes:</span> vehicles + passes where is_active=1 AND valid_to >= CURDATE()
+
+<span class="pp">Use DELIMITER $$ for stored procedures. Include DROP IF EXISTS before each CREATE.</span></div>
+  </div>
+
+  <!-- PROMPT 17 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 17 — PDO Database Class</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p17')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p17">
+    <div class="prompt-box-inner"><span class="ph">Create config/Database.php — a reusable PDO database wrapper class for the PHP Toll Tax Management System.</span>
+
+<span class="pk">CLASS: Database (Singleton)</span>
+<span class="pk">METHODS:</span>
+- getInstance(): static singleton, returns Database object
+- getConnection(): returns $pdo (PDO instance)
+- query($sql, $params): prepare + execute, return PDOStatement
+- fetchAll($sql, $params): returns array of rows (FETCH_ASSOC)
+- fetchOne($sql, $params): returns single row or null
+- insert($table, $data): builds INSERT, returns lastInsertId
+- update($table, $data, $where, $whereParams): builds UPDATE, returns rowCount
+- delete($table, $where, $params): soft delete support
+- beginTransaction() / commit() / rollback(): wrap PDO methods
+- paginate($sql, $params, $page, $limit): returns [data, total, pages, current_page]
+
+<span class="pk">CONFIG:</span> reads from $_ENV (loaded from .env via vlucas/phpdotenv or parse_ini_file)
+<span class="pk">ERROR MODE:</span> PDO::ERRMODE_EXCEPTION
+<span class="pk">FETCH MODE:</span> PDO::FETCH_ASSOC as default
+<span class="pk">CHARSET:</span> utf8mb4
+
+<span class="pk">Also create config/db.php as a simple shortcut:</span>
+require Database.php, return Database::getInstance()->getConnection() as $pdo
+
+<span class="pp">Include PHPDoc comments for every method. Type hints for PHP 8.0+ (nullable returns, union types).</span></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 4: REAL-TIME INTEGRATION -->
+<!-- ============================================================ -->
+<div class="prompt-section" id="realtime">
+  <div class="section-header">
+    <div class="section-icon icon-realtime">📡</div>
+    <div class="section-title-wrap">
+      <h2>REAL-TIME INTEGRATION PROMPTS</h2>
+      <p>AJAX polling, live dashboard widgets, FASTag integration, and live transaction feeds</p>
+    </div>
+  </div>
+
+  <div class="warn-box"><strong>⚠️ Note:</strong> PHP does not support WebSockets natively. Real-time features are best implemented via AJAX polling (every 3–5 seconds). For true WebSocket support, use Ratchet library or a Node.js microservice alongside PHP.</div>
+
+  <!-- PROMPT 21 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 21 — AJAX Live Dashboard Stats</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p21')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p21">
+    <div class="prompt-box-inner"><span class="ph">Create an AJAX-powered live stats system for the PHP Toll Tax Management dashboard.</span>
+
+<span class="pk">BACKEND (api/live_stats.php):</span>
+- Accepts GET ?type=stats|transactions|chart
+- type=stats: returns JSON with today's revenue, vehicle count, active booths, failed count
+- type=transactions: returns last 10 transactions as JSON array (from vw_transaction_details view)
+- type=chart: returns last 7 hours revenue data for chart update
+- Set Cache-Control: no-cache, no-store headers
+- PDO queries optimized with indexes on created_at
+- Response time target: < 200ms
+
+<span class="pk">FRONTEND (assets/js/live-stats.js):</span>
+- Function updateDashboardStats(): jQuery $.ajax GET to api/live_stats.php?type=stats
+- Animate number changes using countUp.js or custom tween
+- Update 4 stat cards with smooth transition (highlight changed value briefly in yellow)
+- Function updateTransactionTable(): refresh table rows with fade-in for new rows
+- Function updateChart(): Chart.js chart.data.datasets[0].data = newData; chart.update('none')
+- setInterval: call all update functions every 5000ms (5 seconds)
+- Show "LIVE" pulsing badge in navbar when polling is active
+- Handle AJAX error: show "Connection lost" toast, retry with exponential backoff
+
+<span class="pk">RATE LIMITING:</span>
+- Track last request time client-side, skip if < 3 seconds since last successful response
+- Server-side: track by session, max 20 requests/minute
+
+<span class="pp">Output both api/live_stats.php AND assets/js/live-stats.js as complete, commented files.</span></div>
+  </div>
+
+  <!-- PROMPT 22 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 22 — FASTag Auto-Debit Integration</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p22')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p22">
+    <div class="prompt-box-inner"><span class="ph">Create a FASTag auto-debit simulation system for the PHP Toll Tax Management System.</span>
+
+<span class="pk">BACKEND (services/FasTagService.php):</span>
+<span class="pk">METHODS:</span>
+- validateTag($tag_number): check if tag exists and is active in fastag_accounts table
+- getBalance($tag_number): return current balance
+- deductAmount($tag_number, $amount, $txn_id): 
+  * Check balance >= amount
+  * UPDATE fastag_accounts SET balance = balance - $amount
+  * INSERT into fastag_transactions table (tag_number, txn_id, amount, balance_before, balance_after, created_at)
+  * If balance < 100 after deduction, trigger low balance alert
+  * Return success/failure with new balance
+- rechargeBalance($tag_number, $amount, $recharged_by): add to balance, log recharge
+- getTransactionHistory($tag_number, $limit): last N deductions
+
+<span class="pk">FRONTEND SIMULATION (assets/js/fastag-scanner.js):</span>
+- Simulates RFID scan: input field for FASTag number (or vehicle reg number)
+- On "SCAN" button click: AJAX call to api/scan_fastag.php
+- api/scan_fastag.php returns: vehicle info, balance, toll amount, status
+- Display scan result popup: vehicle photo placeholder, owner name, amount to deduct, current balance
+- Auto-confirm after 3 seconds countdown (or manual confirm/cancel)
+- Green flash animation on success, red on failure (insufficient balance)
+
+<span class="pk">FASTAG_TRANSACTIONS TABLE:</span>
+log_id PK, tag_number, txn_id FK, amount, balance_before, balance_after, created_at
+
+<span class="pp">Simulate bank API response with 95% success, 5% random failure for realism.</span></div>
+  </div>
+
+  <!-- PROMPT 23 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 23 — Live Transaction Feed Widget</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p23')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p23">
+    <div class="prompt-box-inner"><span class="ph">Create a real-time scrolling transaction feed widget for the PHP Toll Tax Management dashboard sidebar.</span>
+
+<span class="pk">WIDGET HTML (include in dashboard.php sidebar or as a panel):</span>
+- Title: "Live Feed" with pulsing green dot
+- Scrollable container (max 8 visible rows, auto-scroll)
+- Each row: vehicle emoji icon (based on type) + reg number + amount + time ago + status badge
+- "View All" link at bottom
+
+<span class="pk">BACKEND (api/feed.php):</span>
+- Accept ?since=UNIX_TIMESTAMP to return only NEW transactions since last poll
+- SQL: SELECT ... FROM transactions WHERE created_at > FROM_UNIXTIME(?) ORDER BY created_at DESC LIMIT 20
+- Return JSON: [{txn_id, vehicle_no, type, amount, status, seconds_ago}]
+- If no new transactions, return empty array (don't repeat old data)
+
+<span class="pk">FRONTEND (assets/js/live-feed.js):</span>
+- Track last_timestamp (start with page load time)
+- Poll api/feed.php?since={last_timestamp} every 4 seconds
+- On new data: prepend new rows to feed container with slideDown animation
+- Remove oldest rows when count > 50 (memory management)
+- Update last_timestamp with latest transaction timestamp
+- Display "No new transactions" message if idle > 60 seconds
+
+<span class="pp">Feed should feel like a Twitter/activity stream. Include CSS for smooth animations.</span></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 5: RESPONSIVE DESIGN -->
+<!-- ============================================================ -->
+<div class="prompt-section" id="responsive">
+  <div class="section-header">
+    <div class="section-icon icon-responsive">📱</div>
+    <div class="section-title-wrap">
+      <h2>RESPONSIVE DESIGN PROMPTS</h2>
+      <p>Mobile-first approach, Bootstrap 5 grid, responsive tables, and touch-friendly UI</p>
+    </div>
+  </div>
+
+  <!-- PROMPT 26 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 26 — Fully Responsive Dashboard</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p26')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p26">
+    <div class="prompt-box-inner"><span class="ph">Make the PHP Toll Tax Management System dashboard fully responsive for mobile, tablet, and desktop using Bootstrap 5.</span>
+
+<span class="pk">BREAKPOINT BEHAVIOR:</span>
+
+<span class="pk">Desktop (≥1200px):</span>
+- 3-column layout: fixed sidebar (220px) + main content + optional right panel
+- Stats cards: 4 in a row (col-xl-3)
+- Charts: side by side (col-xl-8 + col-xl-4)
+- Transaction table: all columns visible
+
+<span class="pk">Tablet (768px–1199px):</span>
+- Sidebar collapses to icon-only mode (60px wide) with tooltips on hover
+- Stats cards: 2×2 grid (col-md-6)
+- Charts: stacked (full width)
+- Table: hide "Payment Mode" and "Notes" columns
+
+<span class="pk">Mobile (&lt;768px):</span>
+- Sidebar completely hidden, replaced by bottom navigation bar (5 icon tabs)
+- Stats cards: 2×2 grid (col-6), compact with smaller numbers
+- Charts: stacked, height reduced to 200px
+- Table: replaced by card-list view (each row becomes a Bootstrap card)
+- Floating Action Button (FAB) for quick "Add Transaction" action
+
+<span class="pk">MOBILE BOTTOM NAV:</span>
+- 5 tabs: Home, Vehicles, Payments, Reports, Menu
+- Active tab highlighted with accent color
+- "Menu" opens off-canvas drawer for full menu
+
+<span class="pk">RESPONSIVE TABLE → CARD TRANSFORMATION:</span>
+- On mobile, transform each <tr> into a card showing: Vehicle No (large), Type badge, Amount (large bold), Status badge, Time
+- Hide detailed columns, show "Tap for details" to expand
+
+<span class="pk">TOUCH INTERACTIONS:</span>
+- Swipe left on table row to reveal Edit/Delete action buttons
+- Swipe right on sidebar to close
+- All tap targets minimum 44×44px (iOS HIG standard)
+
+<span class="pp">Output: Complete CSS file (assets/css/responsive.css) with media queries AND modified dashboard.php HTML structure.</span></div>
+  </div>
+
+  <!-- PROMPT 27 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 27 — Mobile Booth Operator Interface</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p27')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p27">
+    <div class="prompt-box-inner"><span class="ph">Create operator.php — a simplified, mobile-optimized interface for toll booth operators on smartphones/tablets.</span>
+
+<span class="pk">DESIGN:</span> Single-page, full-screen, large tap targets — designed for use while standing at a booth
+
+<span class="pk">TOP BAR:</span>
+- Operator name + assigned booth number
+- Shift timer (HH:MM:SS counting up)
+- Today's transaction count + revenue for this operator
+- Emergency close shift button
+
+<span class="pk">MAIN AREA — VEHICLE ENTRY FORM:</span>
+- Large vehicle type selector: 6 big icon buttons (🏍 Car 🚌 Truck etc.) — tap to select
+- Registration number input: large font, auto-uppercase, numeric keyboard on mobile
+- Payment mode selector: 4 large buttons (CASH / CARD / UPI / FASTAG)
+- COLLECT TOLL button: very large, green, full-width
+
+<span class="pk">AFTER COLLECTION:</span>
+- Full-screen success overlay: amount collected, vehicle number, receipt number
+- Print Receipt button (sends to thermal printer API or generates PDF)
+- "NEXT VEHICLE" button to reset form (3-second auto-reset)
+
+<span class="pk">RECENT TRANSACTIONS (scrollable list at bottom):</span>
+- Last 5 transactions this shift
+- Shows: vehicle, amount, time, status
+
+<span class="pk">RESPONSIVE:</span>
+- Optimized for 360px–768px width
+- No sidebar, no complex navigation
+- Works in PWA mode (add manifest.json for "Add to Home Screen")
+- Offline fallback: if AJAX fails, queue transaction locally in localStorage, sync when online
+
+<span class="pp">This is a separate simplified PHP page, not the full admin dashboard.</span></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SECTION 6: DEPLOYMENT -->
+<!-- ============================================================ -->
+<div class="prompt-section" id="deployment">
+  <div class="section-header">
+    <div class="section-icon icon-deploy">🚀</div>
+    <div class="section-title-wrap">
+      <h2>DEPLOYMENT PROMPTS</h2>
+      <p>XAMPP local setup, Apache config, cPanel deployment, .env config, and production checklist</p>
+    </div>
+  </div>
+
+  <!-- PROMPT 30 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 30 — Complete .htaccess + Apache Config</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p30')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p30">
+    <div class="prompt-box-inner"><span class="ph">Generate all Apache/XAMPP configuration files for the PHP Toll Tax Management System.</span>
+
+<span class="pk">1. .htaccess (project root):</span>
+- Enable mod_rewrite: RewriteEngine On
+- Block access to sensitive files: .env, /config/, /vendor/, .sql files
+- URL routing: /api/{endpoint} → api/{endpoint}.php
+- /login → login.php, /dashboard → dashboard.php, /vehicles → vehicles.php
+- Force HTTPS redirect (commented out for local, active for production)
+- Prevent directory listing: Options -Indexes
+- Custom error pages: ErrorDocument 404 /404.php, ErrorDocument 500 /500.php
+- Set security headers: X-Frame-Options, X-Content-Type-Options, X-XSS-Protection
+- Enable gzip compression for CSS/JS/HTML
+- Browser caching: 1 week for static assets (css, js, images)
+
+<span class="pk">2. .env (template — .env.example):</span>
+DB_HOST=localhost
+DB_NAME=toll_db
+DB_USER=root
+DB_PASS=
+DB_CHARSET=utf8mb4
+APP_NAME=TollTrack Pro
+APP_URL=http://localhost/toll-system
+APP_ENV=development
+APP_DEBUG=true
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your@email.com
+SMTP_PASS=yourpassword
+SESSION_LIFETIME=3600
+FPDF_PATH=vendor/fpdf/
+
+<span class="pk">3. Virtual Host config (xampp/apache/conf/extra/httpd-vhosts.conf addition):</span>
+- ServerName tolltrack.local
+- DocumentRoot: path to project
+- DirectoryIndex index.php
+- AllowOverride All
+
+<span class="pk">4. XAMPP setup instructions (as PHP comments in setup.php):</span>
+- Check PHP version, required extensions (pdo_mysql, mbstring, openssl, json, gd)
+- Check if mod_rewrite is enabled
+- Test DB connection
+- Check write permissions on receipts/, logs/ folders
+- Display green/red status for each check
+
+<span class="pp">Output all 4 files separately with clear file name headers.</span></div>
+  </div>
+
+  <!-- PROMPT 31 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-main">PROMPT 31 — cPanel / Live Hosting Deployment Guide</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p31')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p31">
+    <div class="prompt-box-inner"><span class="ph">Create a complete deployment script and guide for deploying the PHP Toll Tax Management System to cPanel shared hosting (Hostinger/Bluehost/DigitalOcean).</span>
+
+<span class="pk">1. deploy.sh — Bash deployment script:</span>
+- Git pull from repository
+- Copy .env.production to .env
+- Run composer install --no-dev --optimize-autoloader
+- Set file permissions: chmod 755 on directories, 644 on PHP files, 777 on receipts/ and logs/ (with warning)
+- Import/migrate database if schema changes
+- Clear PHP OPcache (using cachetool or direct HTTP request)
+- Run health check: curl localhost/health.php
+
+<span class="pk">2. health.php — Production Health Check Endpoint:</span>
+- Check DB connection (SELECT 1)
+- Check required PHP extensions
+- Check file write permissions
+- Check .env loaded correctly
+- Return JSON: {status: ok/error, checks: {db: pass, extensions: pass, ...}, timestamp}
+
+<span class="pk">3. config/production.php — Production settings:</span>
+- error_reporting(0) — hide errors from users
+- ini_set('display_errors', 0)
+- Log errors to logs/error.log
+- Set session cookie secure + httponly flags
+- Force HTTPS check
+
+<span class="pk">4. README.md deployment section:</span>
+- Requirements: PHP 8.0+, MySQL 8.0, Apache mod_rewrite
+- cPanel Steps: Create DB → Import SQL → Upload files → Edit .env → Set permissions
+- Test URLs to verify deployment
+- Troubleshooting: 500 error (check error_log), blank page (PHP version), DB error
+
+<span class="pk">5. .gitignore:</span>
+- Exclude: .env, vendor/, receipts/*.pdf, logs/*.log, config/local.php
+
+<span class="pp">Generate all 5 files. Make deploy.sh executable with proper shebang.</span></div>
+  </div>
+
+  <!-- PROMPT 32 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 32 — Docker Setup (Optional)</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p32')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p32">
+    <div class="prompt-box-inner"><span class="ph">Create a Docker setup for local development of the PHP Toll Tax Management System.</span>
+
+<span class="pk">docker-compose.yml:</span>
+- Services: php-apache (php:8.2-apache), mysql (mysql:8.0), phpmyadmin
+- PHP container: mount project to /var/www/html, expose port 8080
+- MySQL container: MYSQL_DATABASE=toll_db, MYSQL_ROOT_PASSWORD from .env, persist data in volume
+- phpMyAdmin: port 8081, linked to mysql service
+- Network: toll-network (bridge)
+
+<span class="pk">Dockerfile (for PHP container):</span>
+- FROM php:8.2-apache
+- Install extensions: pdo_mysql, mbstring, gd, zip, opcache
+- Enable mod_rewrite
+- COPY composer.json and run composer install
+- COPY project files
+- Set Apache DocumentRoot to /var/www/html
+- Configure php.ini: memory_limit 256M, upload_max_filesize 10M
+
+<span class="pk">docker-compose commands (as Makefile):</span>
+- make up: docker-compose up -d
+- make down: docker-compose down
+- make logs: docker-compose logs -f php-apache
+- make shell: docker-compose exec php-apache bash
+- make db-import: docker-compose exec mysql mysql -u root -p toll_db < database/toll_db.sql
+- make restart: docker-compose restart php-apache
+
+<span class="pp">Include .dockerignore file. Add instructions for first-time setup in docker/README.md.</span></div>
+  </div>
+
+  <!-- PROMPT 33 -->
+  <div class="prompt-label">
+    <span class="prompt-tag tag-extra">PROMPT 33 — Production Security Checklist</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'p33')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="p33">
+    <div class="prompt-box-inner"><span class="ph">Create security/security_check.php — an automated security audit script for the PHP Toll Tax Management System before production deployment.</span>
+
+<span class="pk">CHECK THESE SECURITY ITEMS (display pass/warn/fail for each):</span>
+
+<span class="pk">PHP SECURITY:</span>
+- PHP version >= 8.0 (fail if lower)
+- display_errors = Off in production
+- expose_php = Off
+- session.cookie_httponly = On
+- session.cookie_secure = On (warn if HTTP)
+- session.use_strict_mode = On
+
+<span class="pk">APPLICATION SECURITY:</span>
+- .env file not web-accessible (test HTTP request to /.env)
+- /config/ folder not web-accessible
+- /vendor/ folder not web-accessible
+- Default admin password changed (check if hash matches "Admin@123")
+- CSRF tokens implemented (check if token exists in login form)
+- SQL injection: verify all queries use prepared statements (static code check via grep)
+
+<span class="pk">FILE PERMISSIONS:</span>
+- config/ folder: 750 or stricter
+- .env file: 640 or stricter
+- receipts/ folder: 755 (needs write)
+- No PHP files executable (644 max)
+
+<span class="pk">DATABASE SECURITY:</span>
+- DB user should NOT be 'root' in production (warn if root)
+- DB user should have only needed privileges (SELECT, INSERT, UPDATE, DELETE)
+
+<span class="pk">HTTPS:</span>
+- Check if SSL certificate is installed
+- Redirect HTTP to HTTPS in .htaccess
+
+<span class="pp">Output a styled HTML page with color-coded results (green pass, yellow warn, red fail) and fix instructions for each failed item.</span></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MASTER PROMPT -->
+<!-- ============================================================ -->
+<div class="prompt-section" id="master">
+  <div class="section-header">
+    <div class="section-icon icon-master">⭐</div>
+    <div class="section-title-wrap">
+      <h2>MASTER PROMPT — COMPLETE PROJECT</h2>
+      <p>Use this ONE prompt to generate the entire project structure and kickstart everything</p>
+    </div>
+  </div>
+  <div class="tip-box"><strong>💡 Best Use:</strong> Paste this into a fresh Copilot Chat session. Then use individual prompts above for each specific file/feature.</div>
+  <div class="prompt-label">
+    <span class="prompt-tag tag-master">⭐ MASTER PROMPT — Use First</span>
+    <button class="copy-btn" onclick="copyPrompt(this, 'master')">📋 Copy</button>
+  </div>
+  <div class="prompt-box" id="master">
+    <div class="prompt-box-inner"><span class="ph">I am building a complete PHP Toll Tax Management System as a final year web development project. Help me build it step by step.</span>
+
+<span class="pk">PROJECT OVERVIEW:</span>
+Name: TollTrack Pro
+Purpose: Web-based system to manage toll plaza operations — vehicle entry, toll collection, pass management, revenue reporting, and user administration.
+Target Users: Toll plaza admin, booth supervisors, and booth operators.
+
+<span class="pk">TECHNOLOGY STACK:</span>
+- Backend: PHP 8.2 (OOP, MVC pattern, PDO, sessions)
+- Database: MySQL 8.0 (normalized schema, stored procedures, indexes)
+- Frontend: Bootstrap 5.3 + jQuery 3.7 + Chart.js 4 + Font Awesome 6
+- PDF: FPDF library
+- Excel: PhpSpreadsheet
+- Email: PHPMailer
+- Server: Apache (XAMPP for local, cPanel for production)
+
+<span class="pk">CORE FEATURES TO BUILD:</span>
+1. Role-based auth (Admin / Supervisor / Operator) with PHP sessions
+2. Vehicle registration and management (CRUD + FASTag linking)
+3. Toll booth management (multiple plazas, multiple booths per plaza)
+4. Real-time toll collection (process payment, generate receipt PDF)
+5. FASTag auto-debit simulation
+6. Pass management (monthly/yearly passes + exemptions)
+7. Live dashboard with AJAX-powered stats (revenue, vehicle count, active booths)
+8. Report generation (daily/weekly/monthly revenue, export PDF/Excel)
+9. Audit logs for all admin actions
+10. Email notifications (PHPMailer — receipts, alerts, daily summaries)
+11. Fully responsive UI (mobile operator interface + desktop admin panel)
+12. Deployment-ready (.htaccess, .env, security hardening)
+
+<span class="pk">PROJECT FOLDER STRUCTURE:</span>
+/toll-system
+  /api (AJAX endpoints)
+  /assets/css, /assets/js, /assets/images
+  /config (db.php, auth.php, Database.php)
+  /controllers (VehicleController, PaymentController, ReportController, etc.)
+  /models (Vehicle, Transaction, TollBooth, Pass, etc.)
+  /views (dashboard, vehicles, payments, reports, users, settings)
+  /services (FasTagService, NotificationService, PdfService)
+  /vendor (composer packages)
+  /database (toll_db.sql, procedures.sql, seed.sql)
+  /receipts (generated PDFs)
+  /logs (error.log)
+  index.php, login.php, logout.php, .htaccess, .env.example, README.md
+
+<span class="pk">SECURITY REQUIREMENTS:</span>
+- PDO prepared statements (NO raw SQL string concatenation)
+- password_hash(PASSWORD_BCRYPT) for passwords
+- CSRF tokens on all forms
+- session_regenerate_id() on login
+- Input sanitization and validation
+- .env for all credentials (never hardcode)
+- .htaccess to block /config/, /vendor/, /.env access
+
+<span class="pk">START BY:</span>
+1. Generate the complete folder structure with placeholder files
+2. Create config/Database.php (PDO singleton)
+3. Create database/toll_db.sql (complete schema + seed data)
+4. Create login.php + config/auth.php (auth system)
+5. Then I will ask for each module one by one
+
+<span class="pr">IMPORTANT RULES FOR ALL CODE:</span>
+- Always use PDO prepared statements — never mysqli or raw SQL
+- Always validate and sanitize inputs before DB operations
+- Always return JSON from API endpoints with 'success' boolean
+- Use Bootstrap 5 utility classes, avoid custom CSS where possible
+- Add PHPDoc comments to all class methods
+- Group related code in classes (OOP, not procedural files)
+- Name PHP variables with $camelCase, DB columns with snake_case
+- Always include error handling (try/catch for DB, if/else for logic)
+
+<span class="pp">Acknowledge this setup, then start with step 1: generate the complete folder structure.</span></div>
+  </div>
+</div>
+
+<!-- PRO TIPS -->
+<div class="prompt-section" id="tips">
+  <div class="section-header">
+    <div class="section-icon icon-master">💡</div>
+    <div class="section-title-wrap">
+      <h2>PRO TIPS FOR COPILOT</h2>
+      <p>Get better results from GitHub Copilot with these strategies</p>
+    </div>
+  </div>
+  <div class="tip-box"><strong>🎯 Be Specific:</strong> Instead of "create a user management page", say "create users.php with a DataTable listing all users, an Add User modal with role dropdown, edit and delete functionality using AJAX, and PHP session-based role check (admin only)".</div>
+  <div class="tip-box"><strong>📂 Open Related Files:</strong> Before asking Copilot to create a controller, open your database schema file and the model file. Copilot reads your open VS Code tabs for context.</div>
+  <div class="tip-box"><strong>🔄 Iterate:</strong> After Copilot generates code, use follow-ups: "Now add server-side pagination to this", "Add input validation for the registration number field", "Add loading spinner to the AJAX call".</div>
+  <div class="tip-box"><strong>✅ Specify Output Format:</strong> End every prompt with "Output: Single complete [filename].php file" or "Output: Two files: [file1] and [file2]" so Copilot knows exactly what to generate.</div>
+  <div class="tip-box"><strong>🐛 Debug Prompts:</strong> When Copilot-generated code has bugs, use: "This PHP code gives [ERROR]. The DB schema has [columns]. Fix the issue and explain what was wrong."</div>
+  <div class="warn-box"><strong>⚠️ Always Review:</strong> Copilot is your co-pilot, not the pilot. Always review generated SQL for injection risks, check session handling, and test edge cases like empty inputs, duplicate registration numbers, and DB connection failures.</div>
+</div>
+
+</main>
+</div>
+
+<!-- FOOTER -->
+<div class="doc-footer">
+  <div class="footer-logo">TOLLTRACK PRO</div>
+  <span>PHP Toll Tax Management System · VS Code Copilot Prompt Guide · 2025</span>
+  <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">35+ prompts · PHP 8.2 · MySQL 8.0</span>
+</div>
+
+<script>
+// COPY BUTTON
+function copyPrompt(btn, id) {
+  const box = document.getElementById(id);
+  const text = box.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// TOC ACTIVE STATE
+const sections = document.querySelectorAll('.prompt-section');
+const tocLinks = document.querySelectorAll('.toc-link');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.toc-link[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin:'-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

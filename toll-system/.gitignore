@@ -1,0 +1,46 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE & Editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Dependency directories
+vendor/
+node_modules/
+
+# Composer
+composer.lock
+
+# Project specific
+receipts/*.pdf
+receipts/*.zip
+logs/*.log
+logs/error.log
+storage/cache/*
+
+# Database
+database/backup/*.sql
+database/*.sql
+*.sql.gz
+
+# OS
+Thumbs.db
+.AppleDouble
+.LSOverride
+
+# Build
+dist/
+build/
+
+# Testing
+.phpunit.result.cache
+coverage/
